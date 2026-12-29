@@ -1,0 +1,43 @@
+
+Task 1: Deploy Both Services on a Single EC2 Instance
+
+
+1. Launch One t3.micro Instance
+
+1. Open the AWS Management Console (select Asia Pacific (Mumbai) ap-south-1 in the top-right corner) and go to EC2 > Instances > Launch instances.
+2. Name: fullstack-single-ec2
+3. AMI: Ubuntu Server 24.04 LTS
+4. Instance type: t3.micro (or t2.micro)
+5. Key pair: Create or select a key pair.
+6. Network settings (Security Group): Add inbound rules allowing:
+	• SSH (22) from 0.0.0.0/0 (needed for browser-based EC2 Instance Connect)
+	• Custom TCP (3000) from 0.0.0.0/0 (Express frontend)
+	• Custom TCP (5000) from 0.0.0.0/0 (Flask backend)
+7. Click Launch instance.
+
+2. Connect via Browser & Start Both Apps
+
+1. Select fullstack-single-ec2, click Connect > EC2 Instance Connect > Connect (this avoids local corporate firewall port-22 blocks).
+2. Run these commands in the browser terminal (replace <username>, <password>, and <cluster-url> with your actual MongoDB Atlas details):
+bash
+# Install Python, Node.js, Git, and PM2
+sudo apt update && sudo apt install -y python3-pip python3-venv nodejs npm git
+sudo npm install -g pm2
+
+# Clone your repository
+git clone https://github.com
+cd fullstack-docker-app
+
+# 1. Start Flask backend on port 5000
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+MONGO_URI="mongodb+srv://<username>:<password>@<cluster-url>/?retryWrites=true&w=majority" pm2 start "python app.py" --name flask-backend
+
+# 2. Start Express frontend on port 3000 (pointing to localhost:5000)
+cd ../frontend
+npm install
+BACKEND_URL="http://127.0.0.1:5000" pm2 start server.js --name express-frontend
+Use code with caution.
+3. Test & Stop: Open http://<Single-EC2-Public-IP>:3000, submit the form, take your screenshots, and then click Instance state > Stop instance in the EC2 Console.
