@@ -1,0 +1,42 @@
+
+Task 2: Deploy on Separate EC2 Instances
+
+
+1. Launch Two t3.micro Ubuntu Instances
+
+• Instance 1 (flask-backend-ec2):
+	• Security Group: Allow inbound SSH (22) and Custom TCP (5000) from 0.0.0.0/0.
+	• Copy its Public IPv4 address (or Private IPv4 address if in the same VPC/subnet).
+• Instance 2 (express-frontend-ec2):
+	• Security Group: Allow inbound SSH (22) and Custom TCP (3000) from 0.0.0.0/0.
+
+2. Set Up the Backend Instance (flask-backend-ec2)
+
+Connect via EC2 Instance Connect and run:
+bash
+sudo apt update && sudo apt install -y python3-pip python3-venv npm git
+sudo npm install -g pm2
+
+git clone https://github.com
+cd fullstack-docker-app/backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+MONGO_URI="mongodb+srv://<username>:<password>@<cluster-url>/?retryWrites=true&w=majority" pm2 start "python app.py" --name flask-backend
+Use code with caution.
+
+3. Set Up the Frontend Instance (express-frontend-ec2)
+
+Connect via EC2 Instance Connect and point BACKEND_URL to Instance 1's IP address:
+bash
+sudo apt update && sudo apt install -y nodejs npm git
+sudo npm install -g pm2
+
+git clone https://github.com
+cd fullstack-docker-app/frontend
+npm install
+BACKEND_URL="http://<Backend-EC2-IP>:5000" pm2 start server.js --name express-frontend
+Use code with caution.
+
+4. Test & Stop Both Instances
+
+• Open http://<Frontend-EC2-Public-IP>:3000, test form submission, capture your screenshots, and Stop both EC2 instances.
